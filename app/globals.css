@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f6;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --soft: #f1eee6;
+  --muted: #64748b;
+  --border: #e7e3d9;
+  --primary: #0f4c3a;
+  --primary-fg: #ffffff;
+  --gold: #c5a059;
+}
+
+.dark {
+  --background: #0b1511;
+  --foreground: #e6ebe8;
+  --card: #12201b;
+  --soft: #172a23;
+  --muted: #93a39d;
+  --border: #223a31;
+  --primary: #34a883;
+  --primary-fg: #04120d;
+  --gold: #d4b16a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-gold: var(--gold);
+  --color-emerald-deep: #0f4c3a;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-amiri), 'Traditional Arabic', serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.islamic-pattern {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(197, 160, 89, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(197, 160, 89, 0.12), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 4l6 14 14-6-6 14 14 6-14 6 6 14-14-6-6 14-6-14-14 6 6-14-14-6 14-6-6-14 14 6z' fill='none' stroke='%23C5A059' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
 }
