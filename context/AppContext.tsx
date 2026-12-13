@@ -46,10 +46,13 @@ interface AppState {
   streak: number;
   level: number;
   completedLessons: string[];
+  completedCompanions: string[];
+  companionQuizScores: Record<string, number>;
   theme: Theme;
   toggleTheme: () => void;
   completeLesson: (lessonId: string, xp: number) => void;
   submitQuiz: typeof store.submitQuiz;
+  submitBiographyQuiz: typeof store.submitBiographyQuiz;
   quizScores: Record<string, number>;
   addXp: (amount: number) => void;
   addDoubt: (text: string, category?: string) => boolean;
@@ -298,10 +301,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       streak: store.effectiveStreak(progress),
       level: Math.floor(progress.xp / 100) + 1,
       completedLessons: progress.completedLessons,
+      completedCompanions: progress.completedCompanions,
+      companionQuizScores: progress.companionQuizScores,
       theme,
       toggleTheme,
       completeLesson: store.completeLesson,
       submitQuiz: store.submitQuiz,
+      submitBiographyQuiz: store.submitBiographyQuiz,
       quizScores: progress.quizScores,
       addXp: store.addXp,
       addDoubt: store.addDoubt,

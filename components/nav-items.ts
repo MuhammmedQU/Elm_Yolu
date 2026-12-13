@@ -1,10 +1,11 @@
-import { BookOpen, House, ShieldQuestion, Sparkles, User, type LucideIcon } from "lucide-react";
+import { BookOpen, House, ShieldQuestion, Sparkles, User, Users, type LucideIcon } from "lucide-react";
 
-export const navItems: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Ana səhifə", icon: House },
+export const navItems: { href: string; label: string; mobileLabel?: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Ana səhifə", mobileLabel: "Ana səhifə", icon: House },
   { href: "/lessons", label: "Dərslər", icon: BookOpen },
-  { href: "/doubts", label: "Şübhə Qıran (Şübhələrə Cavab)", icon: ShieldQuestion },
-  { href: "/adhkar", label: "Gündəlik Zikrlər (Əzkar)", icon: Sparkles },
+  { href: "/sahabeler", label: "Səhabələr", mobileLabel: "Səhabə", icon: Users },
+  { href: "/doubts", label: "Şübhələr", mobileLabel: "Şübhələr", icon: ShieldQuestion },
+  { href: "/adhkar", label: "Əzkar", icon: Sparkles },
   { href: "/profile", label: "Profil", icon: User },
 ];
 

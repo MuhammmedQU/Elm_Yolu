@@ -14,8 +14,21 @@ export interface Progress {
   lastActive: string | null; // YYYY-MM-DD (local)
   completedLessons: string[];
   quizScores: Record<string, number>; // best score (0-5) per lesson
+  completedCompanions: string[];
+  companionQuizScores: Record<string, number>;
   doubts: Doubt[];
 }
+
+export const BIOGRAPHY_SLUGS = [
+  "muhammad",
+  "abu-bakr",
+  "umar-ibn-al-khattab",
+  "uthman-ibn-affan",
+  "ali-ibn-abi-talib",
+] as const;
+export type BiographySlug = (typeof BIOGRAPHY_SLUGS)[number];
+export const BIOGRAPHY_XP_REWARD = 50;
+export const BIOGRAPHY_PASS_MARK = 0.8;
 
 export type Theme = "light" | "dark";
 
@@ -33,6 +46,8 @@ export const DEFAULT_PROGRESS: Progress = {
   lastActive: null,
   completedLessons: [],
   quizScores: {},
+  completedCompanions: [],
+  companionQuizScores: {},
   doubts: [],
 };
 
@@ -112,12 +127,20 @@ export function sanitizeProgress(input: unknown): Progress {
   if (o.quizScores && typeof o.quizScores === "object") {
     for (const [k, v] of Object.entries(o.quizScores as Record<string, unknown>)) scores[k] = num(v);
   }
+  const companionScores: Record<string, number> = {};
+  if (o.companionQuizScores && typeof o.companionQuizScores === "object") {
+    for (const [k, v] of Object.entries(o.companionQuizScores as Record<string, unknown>)) {
+      companionScores[k] = num(v);
+    }
+  }
   return {
     xp: num(o.xp),
     streak: num(o.streak),
     lastActive: typeof o.lastActive === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.lastActive) ? o.lastActive : null,
     completedLessons: Array.from(new Set(strArr(o.completedLessons))),
     quizScores: scores,
+    completedCompanions: Array.from(new Set(strArr(o.completedCompanions))),
+    companionQuizScores: companionScores,
     doubts,
   };
 }
@@ -128,6 +151,10 @@ export function mergeProgress(first: Progress, second: Progress): Progress {
   const quizScores: Record<string, number> = { ...a.quizScores };
   for (const [lessonId, score] of Object.entries(b.quizScores)) {
     quizScores[lessonId] = Math.max(quizScores[lessonId] ?? 0, score);
+  }
+  const companionQuizScores: Record<string, number> = { ...a.companionQuizScores };
+  for (const [companionId, score] of Object.entries(b.companionQuizScores)) {
+    companionQuizScores[companionId] = Math.max(companionQuizScores[companionId] ?? 0, score);
   }
 
   const doubts = new Map<string, Doubt>();
@@ -156,6 +183,8 @@ export function mergeProgress(first: Progress, second: Progress): Progress {
     lastActive: latestActivity.lastActive,
     completedLessons: [...new Set([...a.completedLessons, ...b.completedLessons])],
     quizScores,
+    completedCompanions: [...new Set([...a.completedCompanions, ...b.completedCompanions])],
+    companionQuizScores,
     doubts: combinedDoubts,
   };
 }
@@ -177,6 +206,8 @@ export function progressEqual(first: Progress, second: Progress) {
     a.lastActive === b.lastActive &&
     JSON.stringify(sortedLessons(a.completedLessons)) === JSON.stringify(sortedLessons(b.completedLessons)) &&
     JSON.stringify(sortedScores(a.quizScores)) === JSON.stringify(sortedScores(b.quizScores)) &&
+    JSON.stringify(sortedLessons(a.completedCompanions)) === JSON.stringify(sortedLessons(b.completedCompanions)) &&
+    JSON.stringify(sortedScores(a.companionQuizScores)) === JSON.stringify(sortedScores(b.companionQuizScores)) &&
     JSON.stringify(sortedDoubts(a.doubts)) === JSON.stringify(sortedDoubts(b.doubts))
   );
 }
@@ -306,6 +337,31 @@ export function submitQuiz(lessonId: string, score: number, total: number, xpRew
   if (passed && !p.completedLessons.includes(lessonId)) {
     next = { ...next, xp: next.xp + xpReward, completedLessons: [...next.completedLessons, lessonId] };
     awarded = xpReward;
+  }
+  write(withActivity(next));
+  return { passed, awarded };
+}
+
+export function submitBiographyQuiz(
+  biographySlug: BiographySlug,
+  score: number,
+  total: number,
+) {
+  const p = getProgressSnapshot();
+  const passed = total > 0 && score / total >= BIOGRAPHY_PASS_MARK;
+  const best = Math.max(p.companionQuizScores[biographySlug] ?? 0, score);
+  let next: Progress = {
+    ...p,
+    companionQuizScores: { ...p.companionQuizScores, [biographySlug]: best },
+  };
+  let awarded = 0;
+  if (passed && !p.completedCompanions.includes(biographySlug)) {
+    next = {
+      ...next,
+      xp: next.xp + BIOGRAPHY_XP_REWARD,
+      completedCompanions: [...next.completedCompanions, biographySlug],
+    };
+    awarded = BIOGRAPHY_XP_REWARD;
   }
   write(withActivity(next));
   return { passed, awarded };

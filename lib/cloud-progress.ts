@@ -9,6 +9,8 @@ import { firestore } from "@/lib/firebase";
 import { allLessons } from "@/data/curriculum";
 import {
   DEFAULT_PROGRESS,
+  BIOGRAPHY_SLUGS,
+  BIOGRAPHY_XP_REWARD,
   mergeProgress,
   sanitizeProgress,
   type Progress,
@@ -16,6 +18,9 @@ import {
 } from "@/lib/store";
 
 const lessonRewards = new Map(allLessons.map((lesson) => [lesson.id, lesson.xpReward]));
+const biographyRewards = new Map<string, number>(
+  BIOGRAPHY_SLUGS.map((slug) => [slug, BIOGRAPHY_XP_REWARD]),
+);
 
 export interface CloudAccountProfile {
   displayName: string | null;
@@ -79,9 +84,19 @@ export async function saveCloudProgress(
             : total + (lessonRewards.get(lessonId) ?? 0),
         0,
       );
+      const xpFromNewBiographies = localProgress.completedCompanions.reduce(
+        (total, biographySlug) =>
+          remoteProgress.completedCompanions.includes(biographySlug)
+            ? total
+            : total + (biographyRewards.get(biographySlug) ?? 0),
+        0,
+      );
       next = {
         ...merged,
-        xp: Math.max(localProgress.xp, remoteProgress.xp + xpFromNewLessons),
+        xp: Math.max(
+          localProgress.xp,
+          remoteProgress.xp + xpFromNewLessons + xpFromNewBiographies,
+        ),
       };
     }
     transaction.set(reference, documentData(profile, next), { merge: true });

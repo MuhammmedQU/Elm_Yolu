@@ -9,10 +9,10 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Əsas naviqasiya"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {navItems.map(({ href, label, icon: Icon }) => {
+      <ul className="mx-auto grid max-w-2xl grid-cols-6">
+        {navItems.map(({ href, label, mobileLabel, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <li key={href}>
@@ -24,7 +24,7 @@ export default function BottomNav() {
                 }`}
               >
                 <Icon size={22} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
-                <span>{label}</span>
+                <span>{mobileLabel ?? label}</span>
               </Link>
             </li>
           );

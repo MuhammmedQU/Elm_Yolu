@@ -6,10 +6,10 @@ import { useApp } from '@/context/AppContext';
 import { Search, ShieldCheck, ChevronDown, BookOpen, Quote, Send, CheckCircle2, Tag } from 'lucide-react';
 
 const legacyCategoryIds: Record<string, DoubtCategory> = {
-  'Atheism & Deism': 'atheism',
-  'Qadar & Free Will': 'qadar',
-  'Manhaj & Takfir': 'manhaj',
-  'Digital Fitan & Morality': 'digital',
+  'Atheism & Deism': 'aqidah',
+  'Qadar & Free Will': 'aqidah',
+  'Manhaj & Takfir': 'takfir',
+  'Digital Fitan & Morality': 'aqidah',
 };
 
 export default function DoubtBusterPage() {
@@ -20,7 +20,7 @@ export default function DoubtBusterPage() {
 
   // İstifadəçinin göndərdiyi suallar
   const [newQuestion, setNewQuestion] = useState('');
-  const [newCategory, setNewCategory] = useState<DoubtCategory>('atheism');
+  const [newCategory, setNewCategory] = useState<DoubtCategory>('aqidah');
   const [showSuccess, setShowSuccess] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const submittedList = progress.doubts;
@@ -57,7 +57,10 @@ export default function DoubtBusterPage() {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       item.question.toLowerCase().includes(q) ||
-      item.answer.toLowerCase().includes(q) ||
+      item.simpleSummary.toLowerCase().includes(q) ||
+      item.detailedExplanation.toLowerCase().includes(q) ||
+      item.scholarlyCommentary.toLowerCase().includes(q) ||
+      item.evidence.some((evidence) => evidence.text.toLowerCase().includes(q)) ||
       item.tags.some((tag) => tag.toLowerCase().includes(q));
     return matchesCategory && matchesSearch;
   });
@@ -169,21 +172,28 @@ export default function DoubtBusterPage() {
 
                 {isOpen && (
                   <div id={`doubt-${item.id}`} className="px-5 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                    {/* Qısa cavab */}
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-1.5">
-                        Qısa cavab
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                      <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                        Sadə Dillə Qısa İzah
                       </h4>
                       <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-                        {item.answer}
+                        {item.simpleSummary}
                       </p>
                     </div>
 
-                    {/* Dəlillər */}
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                        Geniş və dəlilli təfsilat
+                      </h4>
+                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                        {item.detailedExplanation}
+                      </p>
+                    </div>
+
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F4C3A] dark:text-emerald-400">
                         <BookOpen className="w-4 h-4" />
-                        <span>Quran və Sünnədən (Peyğəmbərin ﷺ yolundan) dəlillər</span>
+                        <span>Quran və Sünnədən dəlillər</span>
                       </div>
 
                       {item.evidence.map((ev, idx) => (
@@ -213,17 +223,27 @@ export default function DoubtBusterPage() {
                       ))}
                     </div>
 
-                    {/* Alimlərin izahı */}
                     <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
                         <Quote className="w-4 h-4" />
-                        <span>Alimlərin izahı</span>
+                        <span>Alimlərin şərhi və nəticə</span>
                       </div>
                       <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {item.clarification.text}
+                        {item.scholarlyCommentary}
                       </p>
+                      {item.scholarlyQuotes?.map((quote) => (
+                        <blockquote
+                          key={quote.attribution}
+                          className="border-l-2 border-amber-300 pl-3 text-sm italic text-slate-700 dark:text-slate-300"
+                        >
+                          “{quote.text}”
+                          <span className="mt-1 block text-xs not-italic text-amber-900/80 dark:text-amber-300/80">
+                            — {quote.attribution}
+                          </span>
+                        </blockquote>
+                      ))}
                       <p className="text-xs font-medium text-amber-900/80 dark:text-amber-300/80 pt-1">
-                        — {item.clarification.attribution}
+                        {item.scholarlySources}
                       </p>
                     </div>
 

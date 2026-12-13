@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle, Download, Flame, GraduationCap, LogOut, RotateCcw, Star, Trophy, Upload } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { curriculum, getModuleProgress, totalLessons } from "@/data/curriculum";
+import { BIOGRAPHY_SLUGS } from "@/lib/store";
 import ThemeToggle from "@/components/ThemeToggle";
 import AccountBanner from "@/components/AccountBanner";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
@@ -15,6 +16,7 @@ export default function ProfilePage() {
     streak,
     level,
     completedLessons,
+    completedCompanions,
     progress,
     hydrated,
     exportProgress,
@@ -40,6 +42,11 @@ export default function ProfilePage() {
       icon: GraduationCap,
       label: "Tamamlanan dərslər",
       value: `${hydrated ? completedLessons.length : 0}/${totalLessons}`,
+    },
+    {
+      icon: GraduationCap,
+      label: "Tamamlanan bioqrafiyalar",
+      value: `${hydrated ? completedCompanions.length : 0}/${BIOGRAPHY_SLUGS.length}`,
     },
   ];
 
@@ -120,7 +127,7 @@ export default function ProfilePage() {
         Elm yolçusu — Səviyyə {hydrated ? level : 1}
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {stats.map(({ icon: Icon, label, value }) => (
           <div key={label} className="rounded-2xl border border-border bg-card p-4 text-center shadow-sm">
             <Icon size={22} className="mx-auto text-gold" aria-hidden />
@@ -196,7 +203,7 @@ export default function ProfilePage() {
       <section className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
         <h2 className="font-semibold text-primary">Ehtiyat nüsxə və bərpa</h2>
         <p className="mt-1 text-sm text-muted">
-          Saxlanmış suallar: {hydrated ? progress.doubts.length : 0}. Nüsxəyə təcrübə xalları, ardıcıllıq, tamamlanmış dərslər və suallar daxildir.
+          Saxlanmış suallar: {hydrated ? progress.doubts.length : 0}. Nüsxəyə təcrübə xalları, ardıcıllıq, tamamlanmış dərslər və bioqrafiyalar, həmçinin suallar daxildir.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button
